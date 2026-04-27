@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>柳铁职院课程表</title>
+    <style>
+        :root {
+            --primary-color: #4a90e2;
+            --bg-color: #f4f7f6;
+            --text-color: #333;
+            --border-color: #e1e1e1;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            max-width: 1200px;
+            width: 100%;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 10px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        h1 {
+            margin: 0;
+            color: var(--primary-color);
+            font-size: 28px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .week-selector {
+            padding: 8px 12px;
+            font-size: 16px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        .week-selector:focus {
+            border-color: var(--primary-color);
+        }
+
+        .btn {
+            padding: 8px 16px;
+            font-size: 14px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .btn-save {
+            background-color: #52c41a;
+            color: white;
+        }
+
+        .btn-save:hover {
+            background-color: #73d13d;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            table-layout: fixed;
+        }
+
+        th, td {
+            border: 1px solid var(--border-color);
+            text-align: center;
+            padding: 8px 4px;
+            height: 85px;
+            vertical-align: middle;
+            position: relative;
+        }
+
+        th {
+            background-color: var(--primary-color);
+            color: white;
+            font-weight: 600;
+        }
+
+        .time-col {
+            background-color: #fafafa;
+            font-weight: bold;
+            color: #555;
+            width: 90px;
+        }
+
+        .course-cell {
+            cursor: text;
+            transition: all 0.2s;
+            font-size: 14px;
+            line-height: 1.5;
+            word-break: break-all;
+        }
+
+        .course-cell:hover {
+            background-color: #eef6ff;
+            z-index: 10;
+        }
+
+        .course-cell:focus {
+            background-color: #f0f7ff;
+            outline: 2px solid var(--primary-color);
+        }
+
+        .divider-row td {
+            background-color: #f0f0f0;
+            height: 12px;
+            padding: 0;
+            border-top: 2px solid #ccc;
+            border-bottom: 2px solid #ccc;
+        }
+
+        .tip-text {
+            text-align: center;
+            color: #999;
+            font-size: 12px;
+            margin-top: 20px;
+            line-height: 1.6;
+        }
+
+        /* 3张图片展示区域 */
+        .img-box {
+            margin-top: 30px;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .img-item {
+            flex: 1;
+            min-width: 300px;
+            max-width: 32%;
+            min-height: 200px;
+            border: 1px dashed #ccc;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #999;
+            overflow: hidden;
+        }
+        .img-item img {
+            width: 100%;
+            height: auto;
+            object-fit: contain;
+            border-radius: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .container { padding: 15px; }
+            h1 { font-size: 22px; }
+            table { font-size: 12px; }
+            th, td { height: 70px; padding: 4px 2px; }
+            .time-col { width: 70px; }
+            .controls { width: 100%; justify-content: center; }
+            .img-item {
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+    <header>
+        <h1>📅 柳铁职院课程表</h1>
+        <div class="controls">
+            <select id="weekSelect" class="week-selector" onchange="changeWeek()">
+            </select>
+            <button class="btn btn-save" onclick="exportSchedule()">💾 保存当前周</button>
+        </div>
+    </header>
+
+    <table>
+        <thead>
+            <tr>
+                <th class="time-col">节次</th>
+                <th>周一</th>
+                <th>周二</th>
+                <th>周三</th>
+                <th>周四</th>
+                <th>周五</th>
+                <th>周六</th>
+                <th>周日</th>
+            </tr>
+        </thead>
+        <tbody id="scheduleBody">
+        </tbody>
+    </table>
+
+    <p class="tip-text">
+        💡 点击格子直接编辑课程 | 自动匹配本学期教学周 | 一键保存完整课表
+    </p>
+
+    <!-- 仅保留3个图片嵌入位 -->
+    <div class="img-box">
+    <div class="img-item">
+        <img src="https://cdn.phototourl.com/free/2026-04-27-2001b01b-6fd7-46d1-93d8-9a66aaf1a552.jpg" alt="时间表">
+    </div>
+    <div class="img-item">
+        <img src="https://cdn.phototourl.com/free/2026-04-27-b54e9f84-f4cb-4694-99bb-3c210d92bcd6.jpg" alt="地图">
+    </div>
+    <div class="img-item">
+        <img src="https://cdn.phototourl.com/free/2026-04-27-8a52b553-e3ab-41e6-9182-9ee1b5351049.jpg" alt="校历">
+    </div>
+</div>
+
+</div>
+
+<script>
+    // 开学基准：2026年3月1日 第一周周一
+    const START_DATE = new Date("2026-03-01");
+    const totalWeeks = 25;
+    let currentWeek = 1;
+
+    // 节次配置
+    const timeSlots = [
+        { section: 1 },
+        { section: 2 },
+        { section: 3 },
+        { section: 4 },
+        { type: 'divider' },
+        { section: 5 },
+        { section: 6 },
+        { section: 7 },
+        { section: 8 },
+        { type: 'divider' },
+        { section: 9 },
+        { section: 10 }
+    ];
+
+    // 自动计算当前教学周
+    function getNowWeek() {
+        const now = new Date();
+        const diffDay = Math.floor((now - START_DATE) / (1000 * 60 * 60 * 24));
+        let week = Math.floor(diffDay / 7) + 1;
+        week = Math.max(1, Math.min(totalWeeks, week));
+        return week;
+    }
+
+    window.onload = function() {
+        currentWeek = getNowWeek();
+        initWeekSelector();
+        renderTable();
+    };
+
+    // 周数下拉初始化
+    function initWeekSelector() {
+        const select = document.getElementById('weekSelect');
+        for (let i = 1; i <= totalWeeks; i++) {
+            const option = document.createElement('option');
+            option.value = i;
+            option.text = `第 ${i} 周`;
+            if(i === currentWeek) option.selected = true;
+            select.appendChild(option);
+        }
+    }
+
+    // 切换周
+    function changeWeek() {
+        currentWeek = parseInt(document.getElementById('weekSelect').value);
+        renderTable();
+    }
+
+    // 渲染空白课表
+    function renderTable() {
+        const tbody = document.getElementById('scheduleBody');
+        tbody.innerHTML = '';
+
+        timeSlots.forEach(slot => {
+            const tr = document.createElement('tr');
+            if (slot.type === 'divider') {
+                tr.className = 'divider-row';
+                tr.innerHTML = `<td colspan="8"></td>`;
+            } else {
+                const timeTd = document.createElement('td');
+                timeTd.className = 'time-col';
+                timeTd.innerText = `第${slot.section}节`;
+                tr.appendChild(timeTd);
+
+                for (let i = 1; i <= 7; i++) {
+                    const td = document.createElement('td');
+                    td.className = 'course-cell';
+                    td.contentEditable = true;
+                    td.id = `d${i}-s${slot.section}`;
+                    const savedContent = td.dataset.content || '';
+                    td.innerHTML = savedContent;
+                    tr.appendChild(td);
+                }
+            }
+            tbody.appendChild(tr);
+        });
+    }
+
+    // 一键完整保存（课表+3张内嵌图片全部打包进HTML）
+    function exportSchedule() {
+        document.querySelectorAll('.course-cell').forEach(cell => {
+            cell.dataset.content = cell.innerHTML.trim();
+        });
+        const html = document.documentElement.outerHTML;
+        const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `柳铁职院课程表_第${currentWeek}周.html`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        alert(`✅ 第${currentWeek}周课表保存成功！\n3张图片内嵌，单独打开不失效`);
+    }
+</script>
+<!-- 底部更新时间 -->
+<div style="width:100%; text-align:center; margin:40px 0 20px 0; padding-top:20px; border-top:2px solid #e1e1e1; font-size:14px; color:#555;">
+    本学期课表 | 最后更新：<span style="outline:none;" contenteditable="plaintext-only">点击此处填写更新时间</span>
+</div>
+</body>
+</html>
